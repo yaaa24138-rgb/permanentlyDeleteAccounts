@@ -1,0 +1,35 @@
+name: Daily Permanent Account Deletion
+
+on:
+  schedule:
+    # Runs every day at 2:00 AM UTC
+    - cron: '0 2 * * *'
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+jobs:
+  call_deletion_function:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Call Base44 Permanent Account Deletion Function
+      env:
+        FUNCTION_URL: ${{ secrets.BASE44_FUNCTION_URL }}
+        CRON_TOKEN: ${{ secrets.CRON_SECRET_TOKEN }}
+      run: |
+        echo "Calling Base44 function: $FUNCTION_URL"
+        curl -X POST \
+          -H "Content-Type: application/json" \
+          -H "Authorization: Bearer $CRON_TOKEN" \
+          "$FUNCTION_URL" \
+          --fail \
+          --show-error \
+          --silent \
+          --output /dev/null
+        
+        if [ $? -ne 0 ]; then
+          echo "Error: Base44 function call failed!"
+          exit 1
+        else
+          echo "Base44 function call succeeded."
+        fi
